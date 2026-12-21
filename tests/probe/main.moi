@@ -10,7 +10,7 @@
   (expect-raises condition? (vault/put! scope "bad/name" #vu8(1)))
   (expect-raises condition? (vault/put! scope "empty" #vu8()))
   (expect-raises condition? (vault/put! scope "large" (make-bytevector 2049)))
-  (let ([status (vault/with-secret scope "probe" (fn [_] (error 'probe "unexpected item")))])
+  (let [status (vault/with-secret scope "probe" (fn [_] (error 'probe "unexpected item")))]
     (if (eq? status 'unavailable)
       (begin
         (expect (eq? (machine-type) 'ta6le))
@@ -22,7 +22,7 @@
         (fn []
           (expect (vault/put! scope "probe" #vu8(0 255 12)) => 'ok)
           (expect (vault/with-secret other "probe" void) => 'missing)
-          (let ([retained #f])
+          (let [retained #f]
             (expect (vault/with-secret scope "probe"
                 (fn [buf]
                   (expect buf => #vu8(0 255 12))
@@ -44,6 +44,7 @@
 (test "Isolated credentials and cleanup" (check-vault))
 (moi/log-line "PASS package probe")
 (defevent update [model event]
-  (on (tap x y) => (+ model 1))
+  (on :tap [x y]
+    => (+ model 1))
   (else => model))
 (moi/run 0 update (fn [model] (moi/clear #x202629)))

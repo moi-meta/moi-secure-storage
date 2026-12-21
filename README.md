@@ -30,4 +30,4 @@ Return these effects from update. In a worker call `(vault/put! "org.example.not
 
 These credentials can outlive an app on desktop. Loss of a key, profile, signing identity or device can make them inaccessible. Plan reauthentication or independent recovery. No rollback protection, secure deletion guarantee, generic signing handle or recovery service is provided. Preserve the v1 namespace for upgrades, write new formats to a separate name, verify before deleting the original and never overwrite on a failed read.
 
-Run `moi test --suite package-probe --source ../moi-secure-storage` in the SDK. It creates a unique disposable credential, exercises binary updates, namespacing, clearing and removal. Linux also checks failure without a provider. Set `MOI_REQUIRE_KEYRING=1` to require a working service. MIT licensed.
+Run `moi test --suite package-probe --source ../moi-secure-storage` in SDK 0.83.0 or later. It creates a unique disposable credential, exercises binary updates, namespacing, clearing and removal. Linux also checks failure without a provider. Set `MOI_REQUIRE_KEYRING=1` to require a working service. MIT licensed.
