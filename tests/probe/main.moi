@@ -1,0 +1,49 @@
+(import
+  moi
+  (open moi/test)
+  moi-secure-storage:vault)
+
+(def scope (string-append "org.moi.probe." (number->string (time-second (current-time)))
+    "-" (number->string (time-nanosecond (current-time)))))
+(def other (string-append scope ".other"))
+(defn check-vault []
+  (expect-raises condition? (vault/put! scope "bad/name" #vu8(1)))
+  (expect-raises condition? (vault/put! scope "empty" #vu8()))
+  (expect-raises condition? (vault/put! scope "large" (make-bytevector 2049)))
+  (let ([status (vault/with-secret scope "probe" (fn [_] (error 'probe "unexpected item")))])
+    (if (eq? status 'unavailable)
+      (begin
+        (expect (eq? (machine-type) 'ta6le))
+        (expect (not (getenv "MOI_REQUIRE_KEYRING")))
+        (expect (vault/put! scope "probe" #vu8(1)) => 'unavailable)
+        (moi/log-line "PASS storage service unavailable"))
+      (dynamic-wind
+        (fn [] (expect status => 'missing))
+        (fn []
+          (expect (vault/put! scope "probe" #vu8(0 255 12)) => 'ok)
+          (expect (vault/with-secret other "probe" void) => 'missing)
+          (let ([retained #f])
+            (expect (vault/with-secret scope "probe"
+                (fn [buf]
+                  (expect buf => #vu8(0 255 12))
+                  (set! retained buf)
+                  buf)) => 'ok)
+            (expect retained => #vu8(0 0 0))
+            (expect-raises condition? (vault/with-secret scope "probe"
+                (fn [buf] (set! retained buf) (error 'probe "cancelled"))))
+            (expect retained => #vu8(0 0 0)))
+          (expect (vault/put! scope "probe" (make-bytevector 2048 7)) => 'ok)
+          (expect (vault/with-secret scope "probe"
+              (fn [buf] (expect buf => (make-bytevector 2048 7)))) => 'ok)
+          (expect (vault/delete! scope "probe") => 'ok)
+          (expect (vault/with-secret scope "probe" void) => 'missing)
+          (expect (vault/delete! scope "probe") => 'missing)
+          (moi/log-line "PASS storage lifecycle"))
+        (fn [] (vault/delete! scope "probe"))))))
+
+(test "Isolated credentials and cleanup" (check-vault))
+(moi/log-line "PASS package probe")
+(defevent update [model event]
+  (on (tap x y) => (+ model 1))
+  (else => model))
+(moi/run 0 update (fn [model] (moi/clear #x202629)))

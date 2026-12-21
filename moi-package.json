@@ -1,0 +1,44 @@
+{
+  "name": "moi-secure-storage",
+  "version": "0.1.0",
+  "native": {
+    "abi": 2,
+    "sdk": {
+      "min": "0.82.0",
+      "before": "1.0.0"
+    },
+    "targets": {
+      "windows-x64": {
+        "systemLibraries": [
+          "advapi32"
+        ]
+      },
+      "linux-x64": {
+        "systemLibraries": [
+          "dl"
+        ]
+      },
+      "macos-arm64": {
+        "frameworks": [
+          "Security"
+        ]
+      },
+      "macos-x64": {
+        "frameworks": [
+          "Security"
+        ]
+      },
+      "android-arm64-v8a": {
+        "sources": [
+          "android/java/org/moi/vault/SecretStore.java"
+        ]
+      },
+      "android-x86_64": {
+        "sources": [
+          "android/java/org/moi/vault/SecretStore.java"
+        ]
+      }
+    },
+    "permissions": []
+  }
+}

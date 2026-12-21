@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "libraries": {
+    "moi-secure-storage": {
+      "put!": {
+        "summary": "Store or replace 1 to 2048 bytes on a worker. Use lowercase ASCII app and item identifiers. The caller owns and clears the input.",
+        "returns": "A status symbol such as ok, locked or unavailable.",
+        "example": "(@ \"org.example.notes\" \"token\" token)"
+      },
+      "with-secret": {
+        "summary": "Borrow a mutable bytevector on a worker. It is cleared when the consumer exits. Do not retain, log or dispatch the secret.",
+        "returns": "A status symbol. The consumer result is discarded.",
+        "example": "(@ \"org.example.notes\" \"token\" authenticate!)"
+      },
+      "delete!": {
+        "summary": "Remove the named credential on a worker. No other items are affected.",
+        "returns": "A status symbol including ok or missing.",
+        "example": "(@ \"org.example.notes\" \"token\")"
+      },
+      "perform": {
+        "summary": "Run a store operation on a serialized worker lane. Use a public effect key. Cancellation suppresses late results and cannot undo a write.",
+        "returns": "A moi effect that reports only a status symbol.",
+        "example": "(@ :logout (fn [] (vault/delete! \"org.example.notes\" \"token\")))"
+      }
+    }
+  }
+}
