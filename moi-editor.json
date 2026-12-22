@@ -1,26 +1,78 @@
 {
-  "schema": 1,
+  "schema": 2,
   "libraries": {
     "moi-secure-storage": {
       "put!": {
         "summary": "Store or replace 1 to 2048 bytes on a worker. Use lowercase ASCII app and item identifiers. The caller owns and clears the input.",
         "returns": "A status symbol such as ok, locked or unavailable.",
-        "example": "(@ \"org.example.notes\" \"token\" token)"
+        "example": "(@ \"org.example.notes\" \"token\" token)",
+        "parameters": {
+          "app": {
+            "type": "string",
+            "description": "Lowercase ASCII application identifier."
+          },
+          "name": {
+            "type": "string",
+            "description": "Lowercase ASCII item identifier."
+          },
+          "bytes": {
+            "type": "bytevector",
+            "description": "From 1 to 2048 secret bytes, owned by the caller."
+          }
+        },
+        "since": "0.1.0"
       },
       "with-secret": {
         "summary": "Borrow a mutable bytevector on a worker. It is cleared when the consumer exits. Do not retain, log or dispatch the secret.",
         "returns": "A status symbol. The consumer result is discarded.",
-        "example": "(@ \"org.example.notes\" \"token\" authenticate!)"
+        "example": "(@ \"org.example.notes\" \"token\" authenticate!)",
+        "parameters": {
+          "app": {
+            "type": "string",
+            "description": "Lowercase ASCII application identifier."
+          },
+          "name": {
+            "type": "string",
+            "description": "Lowercase ASCII item identifier."
+          },
+          "consume": {
+            "type": "procedure",
+            "description": "Read the borrowed secret inside this callback."
+          }
+        },
+        "since": "0.1.0"
       },
       "delete!": {
         "summary": "Remove the named credential on a worker. No other items are affected.",
         "returns": "A status symbol including ok or missing.",
-        "example": "(@ \"org.example.notes\" \"token\")"
+        "example": "(@ \"org.example.notes\" \"token\")",
+        "parameters": {
+          "app": {
+            "type": "string",
+            "description": "Lowercase ASCII application identifier."
+          },
+          "name": {
+            "type": "string",
+            "description": "Lowercase ASCII item identifier."
+          }
+        },
+        "since": "0.1.0"
       },
       "perform": {
         "summary": "Run a store operation on a serialized worker lane. Use a public effect key. Cancellation suppresses late results and cannot undo a write.",
         "returns": "A moi effect that reports only a status symbol.",
-        "example": "(@ :logout (fn [] (vault/delete! \"org.example.notes\" \"token\")))"
+        "example": "(@ :logout (fn [] (vault/delete! \"org.example.notes\" \"token\")))",
+        "parameters": {
+          "key": {
+            "type": "key",
+            "description": "Stable identity across renders."
+          },
+          "thunk": {
+            "type": "procedure",
+            "description": "Zero-argument worker operation."
+          }
+        },
+        "since": "0.1.0"
       }
     }
   }

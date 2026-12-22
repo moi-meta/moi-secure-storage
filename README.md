@@ -1,8 +1,10 @@
 # moi-secure-storage
 
-Use [moi-secure-storage 0.2.0](https://github.com/moi-meta/moi-secure-storage/tree/v0.2.0) with [moi 0.85](https://github.com/moi-meta/moi/blob/v0.85.0/docs/sdk-upgrades.md). The catalog also admits 1.0.0-rc.1, 1.0.0-rc.2 and stable 1.0.x. For an older SDK, keep [0.1.0](https://github.com/moi-meta/moi-secure-storage/tree/v0.1.0) and its original pins.
+Store small secrets with native credential services and status-only worker effects.
 
-An optional OS credential store for moi 0.85.0 to 1.0.x. Install with `moi add moi-secure-storage@0.2.0`. It adds no Android permission or crypto package. Use [moi-settings](https://github.com/moi-meta/moi-settings) for ordinary preferences.
+**0.3.0** for moi 1.1 · [API reference](https://moi-meta.github.io/moi/v1.1.0/#moi-secure-storage@0.3.0) · [Registry](https://moi-meta.github.io/moi-registry/?package=moi-secure-storage@0.3.0) · [For moi 1.0.x](https://github.com/moi-meta/moi-secure-storage/tree/v0.2.0)
+
+An optional OS credential store for moi 1.1.x. Install with `moi add moi-secure-storage@0.3.0`. It adds no Android permission or crypto package. Use [moi-settings](https://github.com/moi-meta/moi-settings) for ordinary preferences.
 
 ```scheme
 (import moi-secure-storage:vault)
@@ -32,4 +34,19 @@ Return these effects from update. In a worker call `(vault/put! "org.example.not
 
 These credentials can outlive an app on desktop. Loss of a key, profile, signing identity or device can make them inaccessible. Plan reauthentication or independent recovery. No rollback protection, secure deletion guarantee, generic signing handle or recovery service is provided. Preserve the v1 namespace for upgrades, write new formats to a separate name, verify before deleting the original and never overwrite on a failed read.
 
-Run `moi test --suite package-probe --source ../moi-secure-storage` in SDK 0.85.0 or later. It creates a unique disposable credential, exercises binary updates, namespacing, clearing and removal. Linux also checks failure without a provider. Set `MOI_REQUIRE_KEYRING=1` to require a working service. MIT licensed.
+Run `moi test --suite package-probe --source ../moi-secure-storage` in SDK 1.1.0 or later. It creates a unique disposable credential, exercises binary updates, namespacing, clearing and removal. Linux also checks failure without a provider. Set `MOI_REQUIRE_KEYRING=1` to require a working service. MIT licensed.
+
+## Public API
+
+Select a call for its parameters, return value, examples and source. For local help use `moi api list moi-secure-storage`.
+
+### `moi-secure-storage`
+
+`(import moi-secure-storage:secure-storage)`
+
+| Call | Purpose |
+| --- | --- |
+| [`(secure-storage/delete! app name)`](https://moi-meta.github.io/moi/v1.1.0/#moi-secure-storage@0.3.0/delete!) | Remove the named credential on a worker. No other items are affected. |
+| [`(secure-storage/perform key thunk)`](https://moi-meta.github.io/moi/v1.1.0/#moi-secure-storage@0.3.0/perform) | Run a store operation on a serialized worker lane. Use a public effect key. Cancellation suppresses late results and cannot undo a write. |
+| [`(secure-storage/put! app name bytes)`](https://moi-meta.github.io/moi/v1.1.0/#moi-secure-storage@0.3.0/put!) | Store or replace 1 to 2048 bytes on a worker. Use lowercase ASCII app and item identifiers. The caller owns and clears the input. |
+| [`(secure-storage/with-secret app name consume)`](https://moi-meta.github.io/moi/v1.1.0/#moi-secure-storage@0.3.0/with-secret) | Borrow a mutable bytevector on a worker. It is cleared when the consumer exits. Do not retain, log or dispatch the secret. |
